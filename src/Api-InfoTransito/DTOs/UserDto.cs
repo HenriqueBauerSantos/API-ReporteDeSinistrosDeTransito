@@ -36,6 +36,22 @@ public class ClaimDto
     public string Type { get; set; }
 }
 
+public class UserClaimsDto
+{
+    public string Id { get; set; }
+    public string? Name { get; set; }
+    public string? Email { get; set; }
+    public IReadOnlyCollection<string> Claims { get; set; } = Array.Empty<string>();
+}
+
+public class UpdateUserClaimsDto
+{
+    [Required(ErrorMessage = "O campo {0} é obrigatório")]
+    public string Id { get; set; }
+
+    public List<string> Claims { get; set; } = new();
+}
+
 public class UserTokenDto
 {
     public string Id { get; set; }

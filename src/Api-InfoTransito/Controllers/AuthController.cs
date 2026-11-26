@@ -1,5 +1,6 @@
 ﻿using Api_InfoTransito.DTOs;
 using Api_InfoTransito.Extensions;
+using Api_InfoTransito.Services;
 using Business_InfoTransito.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -16,15 +17,18 @@ public class AuthController : MainController
 {
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly UserManager<IdentityUser> _userManager;
+    private readonly IUserClaimManagementService _userClaimManagementService;
     private readonly AppSettings _appSettings;
 
     public AuthController(INotifier notifier,
         SignInManager<IdentityUser> signInManager,
         UserManager<IdentityUser> userManager,
+        IUserClaimManagementService userClaimManagementService,
         IOptions<AppSettings> appSettings) : base(notifier)
     {
         _signInManager = signInManager;
         _userManager = userManager;
+        _userClaimManagementService = userClaimManagementService;
         _appSettings = appSettings.Value;
     }
 
@@ -123,6 +127,33 @@ public class AuthController : MainController
             NotifyError(error.Description);
         }
         return CustomResponse(resetPassword);
+    }
+
+    [ClaimsAuthorize("Sinistros", "MAN")]
+    [HttpGet("usuarios")]
+    public async Task<ActionResult> GetUsers()
+    {
+        return CustomResponse(await _userClaimManagementService.GetUsersAsync());
+    }
+
+    [ClaimsAuthorize("Sinistros", "MAN")]
+    [HttpPut("usuarios/claims")]
+    public async Task<ActionResult> UpdateUserClaims(UpdateUserClaimsDto updateDto)
+    {
+        if (!ModelState.IsValid)
+            return CustomResponse(ModelState);
+
+        var result = await _userClaimManagementService.UpdateClaimsAsync(updateDto);
+        if (result == null)
+            return CustomResponseNotFound("O usuário não foi encontrado.");
+
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+                NotifyError(error);
+        }
+
+        return CustomResponse(updateDto);
     }
 
     private async Task<LoginResponseDto> GenerateJwt(string email)
