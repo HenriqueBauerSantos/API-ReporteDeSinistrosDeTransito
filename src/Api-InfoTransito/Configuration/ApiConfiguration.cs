@@ -13,14 +13,14 @@ public static class ApiConfiguration
     public static WebApplicationBuilder AddApiConfiguration(this WebApplicationBuilder builder)
     {
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+        var allowedOrigin = builder.Configuration["AllowedOrigin"] ?? "http://localhost:5173";
 
-        //teste com o front
         builder.Services.AddCors(options =>
         {
             options.AddPolicy("AllowReactApp",
                 policy =>
                 {
-                    policy.WithOrigins("http://localhost:5173")
+                    policy.WithOrigins(allowedOrigin)
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
