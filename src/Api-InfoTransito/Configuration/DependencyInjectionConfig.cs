@@ -7,6 +7,7 @@ using Business_InfoTransito.Interfaces.IServices.People;
 using Business_InfoTransito.Notifications;
 using Business_InfoTransito.Services.Events;
 using Business_InfoTransito.Services.People;
+using Api_InfoTransito.Services;
 using Data_InfoTransito.Context;
 using Data_InfoTransito.Repository.Events;
 using Data_InfoTransito.Repository.Location;
@@ -31,6 +32,7 @@ public static class DependencyInjectionConfig
         builder.Services.AddScoped<IPersonService, PersonService>();
         builder.Services.AddScoped<IVehicleService, VehicleService>();
         builder.Services.AddScoped<ISinistroService, SinistroService>();
+        builder.Services.AddScoped<IUserClaimManagementService, UserClaimManagementService>();
 
         return builder;
     }
