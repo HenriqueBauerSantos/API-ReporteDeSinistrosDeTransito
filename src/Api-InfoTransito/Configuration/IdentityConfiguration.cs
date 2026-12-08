@@ -12,7 +12,9 @@ public static class IdentityConfiguration
     public static WebApplicationBuilder AddIdentityConfiguration(this WebApplicationBuilder builder)
     {
         //Identity
-        builder.Services.AddDefaultIdentity<IdentityUser>()
+        builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+            options.User.AllowedUserNameCharacters =
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ")
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
